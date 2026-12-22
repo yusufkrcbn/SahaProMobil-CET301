@@ -30,13 +30,15 @@ public partial class MainPage : ContentPage
         try
         {
             var reservations = await ReservationStore.GetDayAsync(date);
+            var subscribers = await SubscriptionStore.GetAllAsync();
             if (request != calendarRequest)
                 return;
 
             SlotList.ItemsSource = CalendarSettings.GetSlots(date)
                 .Select(slot => new CalendarSlot(slot.Start, slot.End,
                     reservations.FirstOrDefault(booking =>
-                        booking.Start < slot.End && booking.End > slot.Start)))
+                        booking.Start < slot.End && booking.End > slot.Start),
+                    subscribers.FirstOrDefault(item => item.Overlaps(slot.Start, slot.End))))
                 .ToList();
         }
         catch (Exception)
@@ -72,6 +74,11 @@ public partial class MainPage : ContentPage
 
                 if (delete)
                     await ReservationStore.DeleteAsync(booking);
+            }
+            else if (slot.Subscriber is { } subscriber)
+            {
+                await DisplayAlertAsync("Haftalık abonelik",
+                    $"{subscriber.Name}\n{subscriber.Phone}\n{subscriber.Schedule}", "Tamam");
             }
             else
             {

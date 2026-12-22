@@ -12,8 +12,16 @@ public sealed class Reservation
     public string Phone { get; set; } = "";
 }
 
-public sealed record CalendarSlot(DateTime Start, DateTime End, Reservation? Booking)
+public sealed record CalendarSlot(
+    DateTime Start, DateTime End, Reservation? Booking, Subscription? Subscriber)
 {
-    public string Caption => $"{Start:HH:mm} – {End:HH:mm} · " +
-        (Booking is null ? "Müsait" : $"Rezerve · {Booking.CustomerName}");
+    public string Caption
+    {
+        get
+        {
+            string status = Booking is not null ? $"Rezerve · {Booking.CustomerName}"
+                : Subscriber is not null ? $"Abone · {Subscriber.Name}" : "Müsait";
+            return $"{Start:HH:mm} – {End:HH:mm} · {status}";
+        }
+    }
 }

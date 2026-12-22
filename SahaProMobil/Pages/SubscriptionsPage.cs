@@ -143,12 +143,43 @@ public sealed class SubscriptionsPage : ContentPage
                 return;
             }
 
-            await SubscriptionStore.SaveAsync(new Subscription
+            DayOfWeek[] weekdays =
+            [
+                DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
+                DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+            ];
+
+            var dayLabels = weekdays.Select(Turkish.DateTimeFormat.GetDayName).ToArray();
+            string? chosenDay = await DisplayActionSheetAsync("Haftalık gün", "Vazgeç", null, dayLabels);
+            int dayIndex = Array.IndexOf(dayLabels, chosenDay);
+            if (dayIndex < 0)
+                return;
+
+            var slots = CalendarSettings.GetSlots(DateTime.Today).ToList();
+            var timeLabels = slots.Select(slot => $"{slot.Start:HH:mm} – {slot.End:HH:mm}").ToArray();
+            string? chosenTime = await DisplayActionSheetAsync("Haftalık seans", "Vazgeç", null, timeLabels);
+            int slotIndex = Array.IndexOf(timeLabels, chosenTime);
+            if (slotIndex < 0)
+                return;
+
+            var slot = slots[slotIndex];
+            bool saved = await SubscriptionStore.TrySaveAsync(new Subscription
             {
                 Id = existing?.Id ?? 0,
                 Name = name.Trim(),
-                Phone = phone.Trim()
+                Phone = phone.Trim(),
+                Weekday = (int)weekdays[dayIndex],
+                StartMinute = (int)slot.Start.TimeOfDay.TotalMinutes,
+                DurationMinutes = (int)(slot.End - slot.Start).TotalMinutes
             });
+
+            if (!saved)
+            {
+                await DisplayAlertAsync("Saat dolu",
+                    "Bu haftalık seans başka bir abonelik veya rezervasyonla çakışıyor.",
+                    "Tamam");
+                return;
+            }
 
             if (existing is null)
                 search.Text = "";
@@ -194,6 +225,9 @@ public sealed class SubscriptionsPage : ContentPage
     {
         var name = new Label { FontAttributes = FontAttributes.Bold };
         var phone = new Label();
+        var schedule = new Label();
+        schedule.SetBinding(Label.TextProperty, nameof(Subscription.Schedule));
+        schedule.SetDynamicResource(Label.TextColorProperty, "SahaText");
         name.SetBinding(Label.TextProperty, nameof(Subscription.Name));
         phone.SetBinding(Label.TextProperty, nameof(Subscription.Phone));
         name.SetDynamicResource(Label.TextColorProperty, "SahaText");
@@ -214,6 +248,7 @@ public sealed class SubscriptionsPage : ContentPage
                 {
                     name,
                     phone,
+                    schedule,
                     new HorizontalStackLayout { Spacing = 8, Children = { edit, delete } }
                 }
             }

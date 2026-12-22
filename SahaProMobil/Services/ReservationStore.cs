@@ -12,6 +12,7 @@ internal static class ReservationStore
         var connection = new SQLiteAsyncConnection(
             Path.Combine(FileSystem.AppDataDirectory, "sahapro.db3"));
         await connection.CreateTableAsync<Reservation>();
+        await connection.CreateTableAsync<Subscription>();
         return connection;
     }
 
@@ -35,7 +36,10 @@ internal static class ReservationStore
             var conflict = db.Table<Reservation>().FirstOrDefault(existing =>
                 existing.Start < booking.End && existing.End > booking.Start);
 
-            if (conflict is null)
+            bool subscriptionConflict = db.Table<Subscription>().ToList()
+                .Any(item => item.Overlaps(booking.Start, booking.End));
+
+            if (conflict is null && !subscriptionConflict)
                 added = db.Insert(booking) == 1;
         });
 
