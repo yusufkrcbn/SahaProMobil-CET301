@@ -7,6 +7,9 @@
        FlyoutBehavior="Disabled"
        Shell.TabBarBackgroundColor="{StaticResource SahaSurface}"
        Shell.TabBarTitleColor="{StaticResource SahaAccent}">
+    <Shell.ToolbarItems>
+        <ToolbarItem Text="Çıkış" Clicked="OnLogoutClicked" />
+    </Shell.ToolbarItems>
     <TabBar>
         <ShellContent Title="Takvim" Route="takvim"
                       ContentTemplate="{DataTemplate local:MainPage}" />
