@@ -4,5 +4,24 @@
              x:Class="SahaProMobil.MainPage"
              Title="Rezervasyon Takvimi"
              BackgroundColor="{StaticResource SahaBackground}">
-    <Label Text="Rezervasyon Takvimi" Style="{StaticResource SahaHeadingStyle}" Margin="24" />
+    <Grid Padding="24" RowDefinitions="Auto,*" RowSpacing="16">
+        <VerticalStackLayout Spacing="8">
+            <Label Text="Rezervasyon Takvimi"
+                   Style="{StaticResource SahaHeadingStyle}" />
+            <Label Text="Seansları görmek için bir tarih seçin." TextColor="{StaticResource SahaText}" />
+            <DatePicker x:Name="CalendarDate" Format="dd.MM.yyyy"
+            TextColor="{StaticResource SahaText}"
+            BackgroundColor="{StaticResource SahaSurface}" />
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="SlotList" Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Style="{StaticResource SahaCardStyle}" Margin="0,0,0,8">
+                        <Label Text="{Binding .}" TextColor="{StaticResource SahaText}" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
 </ContentPage>
