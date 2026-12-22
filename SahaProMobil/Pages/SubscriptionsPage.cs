@@ -13,6 +13,7 @@ public sealed class SubscriptionsPage : ContentPage
     private readonly Label emptyMessage = new();
     private List<Subscription> subscriptions = new();
     private bool loading;
+    private bool editing;
 
     public SubscriptionsPage()
     {
@@ -37,10 +38,14 @@ public sealed class SubscriptionsPage : ContentPage
             ItemTemplate = new DataTemplate(CreateCard)
         };
 
+        var add = new Button { Text = "Yeni abone ekle" };
+        add.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
+        add.Clicked += async (_, _) => await EditAsync(null);
+
         var header = new VerticalStackLayout
         {
             Spacing = 12,
-            Children = { heading, search }
+            Children = { heading, add, search }
         };
 
         var layout = new Grid
@@ -63,6 +68,11 @@ public sealed class SubscriptionsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
         if (loading)
             return;
 
@@ -100,7 +110,87 @@ public sealed class SubscriptionsPage : ContentPage
             visibleSubscriptions.Add(subscription);
     }
 
-    private static Border CreateCard()
+    private async Task EditAsync(Subscription? existing)
+    {
+        if (editing)
+            return;
+
+        editing = true;
+        try
+        {
+            string title = existing is null ? "Yeni abone" : "Aboneyi düzenle";
+            var name = await DisplayPromptAsync(title, "Abone adı",
+                "İleri", "Vazgeç", initialValue: existing?.Name ?? "", maxLength: 100);
+            if (name is null)
+                return;
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                await DisplayAlertAsync("Eksik bilgi", "Abone adını girin.", "Tamam");
+                return;
+            }
+
+            var phone = await DisplayPromptAsync(title, "Telefon numarası",
+                "Kaydet", "Vazgeç", initialValue: existing?.Phone ?? "",
+                maxLength: 30, keyboard: Keyboard.Telephone);
+            if (phone is null)
+                return;
+
+            if (!phone.Any(char.IsDigit) ||
+                phone.Any(character => !char.IsDigit(character) && !" +()-".Contains(character)))
+            {
+                await DisplayAlertAsync("Geçersiz telefon", "Telefon numarasını kontrol edin.", "Tamam");
+                return;
+            }
+
+            await SubscriptionStore.SaveAsync(new Subscription
+            {
+                Id = existing?.Id ?? 0,
+                Name = name.Trim(),
+                Phone = phone.Trim()
+            });
+
+            if (existing is null)
+                search.Text = "";
+
+            await RefreshAsync();
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Kayıt başarısız", "Abone kaydedilemedi.", "Tamam");
+        }
+        finally
+        {
+            editing = false;
+        }
+    }
+
+    private async Task DeleteAsync(Subscription item)
+    {
+        if (editing)
+            return;
+
+        editing = true;
+        try
+        {
+            if (!await DisplayAlertAsync(
+                "Aboneyi sil", $"{item.Name} silinsin mi?", "Sil", "Vazgeç"))
+                return;
+
+            await SubscriptionStore.DeleteAsync(item);
+            await RefreshAsync();
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Silinemedi", "Abone silinemedi.", "Tamam");
+        }
+        finally
+        {
+            editing = false;
+        }
+    }
+
+    private Border CreateCard()
     {
         var name = new Label { FontAttributes = FontAttributes.Bold };
         var phone = new Label();
@@ -109,10 +199,35 @@ public sealed class SubscriptionsPage : ContentPage
         name.SetDynamicResource(Label.TextColorProperty, "SahaText");
         phone.SetDynamicResource(Label.TextColorProperty, "SahaText");
 
+        var edit = new Button { Text = "Düzenle" };
+        var delete = new Button { Text = "Sil" };
+        edit.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
+        delete.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
+
         var card = new Border
         {
             Margin = new Thickness(0, 0, 0, 8),
-            Content = new VerticalStackLayout { Spacing = 4, Children = { name, phone } }
+            Content = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Children =
+                {
+                    name,
+                    phone,
+                    new HorizontalStackLayout { Spacing = 8, Children = { edit, delete } }
+                }
+            }
+        };
+
+        edit.Clicked += async (_, _) =>
+        {
+            if (card.BindingContext is Subscription item)
+                await EditAsync(item);
+        };
+        delete.Clicked += async (_, _) =>
+        {
+            if (card.BindingContext is Subscription item)
+                await DeleteAsync(item);
         };
         card.SetDynamicResource(VisualElement.StyleProperty, "SahaCardStyle");
         return card;

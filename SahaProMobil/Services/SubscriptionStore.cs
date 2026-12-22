@@ -15,6 +15,21 @@ internal static class SubscriptionStore
         return connection;
     }
 
+    public static async Task SaveAsync(Subscription subscription)
+    {
+        var connection = await database.Value;
+        if (subscription.Id == 0)
+            await connection.InsertAsync(subscription);
+        else if (await connection.UpdateAsync(subscription) == 0)
+            throw new InvalidOperationException("Abone kaydı bulunamadı.");
+    }
+
+    public static async Task DeleteAsync(Subscription subscription)
+    {
+        var connection = await database.Value;
+        await connection.DeleteAsync(subscription);
+    }
+
     public static async Task<List<Subscription>> GetAllAsync()
     {
         var connection = await database.Value;
