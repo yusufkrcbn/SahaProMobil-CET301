@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:SahaProMobil.Models"
              x:Class="SahaProMobil.MainPage"
              Title="Rezervasyon Takvimi"
              BackgroundColor="{StaticResource SahaBackground}">
@@ -8,18 +9,21 @@
         <VerticalStackLayout Spacing="8">
             <Label Text="Rezervasyon Takvimi"
                    Style="{StaticResource SahaHeadingStyle}" />
-            <Label Text="Seansları görmek için bir tarih seçin." TextColor="{StaticResource SahaText}" />
+            <Label Text="Tarih seçin, ardından bir seansa dokunun."
+                   TextColor="{StaticResource SahaText}" />
             <DatePicker x:Name="CalendarDate" Format="dd.MM.yyyy"
-            TextColor="{StaticResource SahaText}"
-            BackgroundColor="{StaticResource SahaSurface}" />
+                        TextColor="{StaticResource SahaText}"
+                        BackgroundColor="{StaticResource SahaSurface}" />
         </VerticalStackLayout>
 
         <CollectionView x:Name="SlotList" Grid.Row="1">
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                    <Border Style="{StaticResource SahaCardStyle}" Margin="0,0,0,8">
-                        <Label Text="{Binding .}" TextColor="{StaticResource SahaText}" />
-                    </Border>
+                <DataTemplate x:DataType="models:CalendarSlot">
+                    <Button Text="{Binding Caption}"
+                            CommandParameter="{Binding .}"
+                            Clicked="OnSlotClicked"
+                            Style="{StaticResource SahaPrimaryButton}"
+                            Margin="0,0,0,8" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
