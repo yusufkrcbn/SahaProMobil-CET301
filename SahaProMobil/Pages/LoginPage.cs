@@ -5,10 +5,14 @@ public sealed class LoginPage : ContentPage
     public LoginPage()
     {
         Title = "Giriş";
+        SetDynamicResource(BackgroundColorProperty, "SahaBackground");
+        var heading = new Label { Text = "SahaPro" };
+        heading.SetDynamicResource(VisualElement.StyleProperty, "SahaHeadingStyle");
 
         var username = new Entry { Placeholder = "Kullanıcı adı" };
         var password = new Entry { Placeholder = "Şifre", IsPassword = true };
         var loginButton = new Button { Text = "Giriş yap" };
+        loginButton.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
 
         loginButton.Clicked += async (_, _) =>
         {
@@ -31,7 +35,7 @@ public sealed class LoginPage : ContentPage
                 MaximumWidthRequest = 420,
                 Children =
                 {
-                    new Label { Text = "SahaPro", FontSize = 32, FontAttributes = FontAttributes.Bold },
+                    heading,
                     new Label { Text = "Yönetim paneline giriş yapın." },
                     username,
                     password,

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Color x:Key="SahaBackground">#F8F9F8</Color>
+    <Color x:Key="SahaSurface">#FFFFFF</Color>
+    <Color x:Key="SahaText">#172F2C</Color>
+    <Color x:Key="SahaAccent">#12634F</Color>
+    <Color x:Key="SahaBorder">#DCE8E0</Color>
+    <x:String x:Key="SahaHeadingFont">OpenSansSemibold</x:String>
+
+    <Style x:Key="SahaHeadingStyle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource SahaText}" />
+        <Setter Property="FontFamily" Value="{StaticResource SahaHeadingFont}" />
+        <Setter Property="FontSize" Value="28" />
+    </Style>
+
+    <Style x:Key="SahaPrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource SahaAccent}" />
+        <Setter Property="TextColor" Value="{StaticResource SahaSurface}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+    </Style>
+
+    <Style x:Key="SahaCardStyle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SahaSurface}" />
+        <Setter Property="Stroke" Value="{StaticResource SahaBorder}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+</ResourceDictionary>

@@ -4,7 +4,9 @@
        xmlns:local="clr-namespace:SahaProMobil"
        xmlns:pages="clr-namespace:SahaProMobil.Pages"
        x:Class="SahaProMobil.AppShell"
-       FlyoutBehavior="Disabled">
+       FlyoutBehavior="Disabled"
+       Shell.TabBarBackgroundColor="{StaticResource SahaSurface}"
+       Shell.TabBarTitleColor="{StaticResource SahaAccent}">
     <TabBar>
         <ShellContent Title="Takvim" Route="takvim"
                       ContentTemplate="{DataTemplate local:MainPage}" />

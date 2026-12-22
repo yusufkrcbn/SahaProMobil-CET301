@@ -5,6 +5,11 @@ public sealed class BusinessPage : ContentPage
     public BusinessPage()
     {
         Title = "Saha Detayları";
-        Content = new Label { Text = Title, FontSize = 28, Margin = 24 };
+        SetDynamicResource(BackgroundColorProperty, "SahaBackground");
+        var heading = new Label { Text = Title };
+        heading.SetDynamicResource(VisualElement.StyleProperty, "SahaHeadingStyle");
+        var card = new Border { Margin = 24, Content = heading };
+        card.SetDynamicResource(VisualElement.StyleProperty, "SahaCardStyle");
+        Content = card;
     }
 }
