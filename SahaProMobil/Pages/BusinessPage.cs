@@ -24,6 +24,17 @@ public sealed class BusinessPage : ContentPage
         Title = "Saha Detayları";
         SetDynamicResource(BackgroundColorProperty, "SahaBackground");
 
+        foreach (var field in new[] { name, address, contact, phone })
+        {
+            field.SetDynamicResource(Entry.TextColorProperty, "SahaText");
+            field.SetDynamicResource(Entry.PlaceholderColorProperty, "SahaText");
+            field.SetDynamicResource(VisualElement.BackgroundColorProperty, "SahaSurface");
+        }
+
+        services.SetDynamicResource(Editor.TextColorProperty, "SahaText");
+        services.SetDynamicResource(Editor.PlaceholderColorProperty, "SahaText");
+        services.SetDynamicResource(VisualElement.BackgroundColorProperty, "SahaSurface");
+
         var heading = new Label { Text = Title };
         heading.SetDynamicResource(VisualElement.StyleProperty, "SahaHeadingStyle");
 

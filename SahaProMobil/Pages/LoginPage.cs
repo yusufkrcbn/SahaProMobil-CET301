@@ -11,6 +11,12 @@ public sealed class LoginPage : ContentPage
 
         var username = new Entry { Placeholder = "Kullanıcı adı" };
         var password = new Entry { Placeholder = "Şifre", IsPassword = true };
+        foreach (var field in new[] { username, password })
+        {
+            field.SetDynamicResource(Entry.TextColorProperty, "SahaText");
+            field.SetDynamicResource(Entry.PlaceholderColorProperty, "SahaText");
+            field.SetDynamicResource(VisualElement.BackgroundColorProperty, "SahaSurface");
+        }
         var loginButton = new Button { Text = "Giriş yap" };
         loginButton.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
 
