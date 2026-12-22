@@ -1,13 +1,13 @@
+using SahaProMobil.Models;
+using SahaProMobil.Services;
+
 namespace SahaProMobil.Pages;
 
 public sealed class BusinessPage : ContentPage
 {
-    private readonly Image photo = new()
-    {
-        Aspect = Aspect.AspectFill,
-        HeightRequest = 200,
-        IsVisible = false
-    };
+    private bool loaded;
+    private readonly Button save = new() { Text = "Kaydet" };
+
 
     private readonly Entry name = new() { Placeholder = "Örn. SahaPro Halısaha" };
     private readonly Entry address = new() { Placeholder = "Mahalle, cadde ve kapı numarası" };
@@ -27,17 +27,14 @@ public sealed class BusinessPage : ContentPage
         var heading = new Label { Text = Title };
         heading.SetDynamicResource(VisualElement.StyleProperty, "SahaHeadingStyle");
 
-        var pickPhoto = new Button { Text = "Saha fotoğrafı seç" };
-        pickPhoto.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
-        pickPhoto.Clicked += PickPhotoAsync;
+        save.SetDynamicResource(VisualElement.StyleProperty, "SahaPrimaryButton");
+        save.Clicked += SaveAsync;
 
         var form = new VerticalStackLayout
         {
             Spacing = 10,
             Children =
             {
-                photo,
-                pickPhoto,
                 new Label { Text = "Saha adı" },
                 name,
                 new Label { Text = "Adres" },
@@ -47,7 +44,8 @@ public sealed class BusinessPage : ContentPage
                 new Label { Text = "Telefon" },
                 phone,
                 new Label { Text = "Hizmetler" },
-                services
+                services,
+                save
             }
         };
 
@@ -66,39 +64,68 @@ public sealed class BusinessPage : ContentPage
         };
     }
 
-    private async void PickPhotoAsync(object? sender, EventArgs e)
+    protected override async void OnAppearing()
     {
-        if (sender is not Button button)
+        base.OnAppearing();
+        if (loaded)
             return;
 
-        button.IsEnabled = false;
-
+        Content.IsEnabled = false;
         try
         {
-            var file = await FilePicker.Default.PickAsync(new PickOptions
+            var business = await BusinessStore.LoadAsync();
+            if (business is not null)
             {
-                PickerTitle = "Saha fotoğrafı seç",
-                FileTypes = FilePickerFileType.Images
-            });
-
-            if (file is null)
-                return;
-
-            using var input = await file.OpenReadAsync();
-            using var buffer = new MemoryStream();
-            await input.CopyToAsync(buffer);
-            byte[] imageBytes = buffer.ToArray();
-
-            photo.Source = ImageSource.FromStream(() => new MemoryStream(imageBytes));
-            photo.IsVisible = true;
+                name.Text = business.Name;
+                address.Text = business.Address;
+                contact.Text = business.Contact;
+                phone.Text = business.Phone;
+                services.Text = business.Services;
+            }
+            loaded = true;
         }
         catch (Exception)
         {
-            await DisplayAlertAsync("Fotoğraf açılamadı", "Başka bir fotoğraf seçip tekrar dene.", "Tamam");
+            await DisplayAlertAsync("Kayıt açılamadı", "Saha bilgileri yüklenemedi.", "Tamam");
         }
         finally
         {
-            button.IsEnabled = true;
+            Content.IsEnabled = true;
         }
     }
+
+    private async void SaveAsync(object? sender, EventArgs e)
+    {
+        if (!loaded)
+            return;
+
+        if (string.IsNullOrWhiteSpace(name.Text))
+        {
+            await DisplayAlertAsync("Eksik bilgi", "Saha adını gir.", "Tamam");
+            return;
+        }
+
+        save.IsEnabled = false;
+        try
+        {
+            await BusinessStore.SaveAsync(new BusinessInfo
+            {
+                Name = name.Text.Trim(),
+                Address = address.Text?.Trim() ?? "",
+                Contact = contact.Text?.Trim() ?? "",
+                Phone = phone.Text?.Trim() ?? "",
+                Services = services.Text?.Trim() ?? ""
+            });
+            await DisplayAlertAsync("Kaydedildi", "Saha bilgileri kaydedildi.", "Tamam");
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Kayıt başarısız", "Saha bilgileri kaydedilemedi.", "Tamam");
+        }
+        finally
+        {
+            save.IsEnabled = true;
+        }
+    }
+
 }
