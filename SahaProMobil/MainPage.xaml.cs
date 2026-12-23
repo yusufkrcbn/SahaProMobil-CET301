@@ -5,14 +5,44 @@ namespace SahaProMobil;
 
 public partial class MainPage : ContentPage
 {
+    private DateTime selectedDate = DateTime.Today;
     private int calendarRequest;
     private bool handlingSlot;
 
     public MainPage()
     {
         InitializeComponent();
-        CalendarDate.Date = DateTime.Today;
-        CalendarDate.DateSelected += async (_, _) => await RefreshSlotsAsync();
+        UpdateDateButton();
+    }
+
+    private void UpdateDateButton()
+    {
+        CalendarDateButton.Text = $"Tarih seç · {selectedDate:dd.MM.yyyy}";
+    }
+
+    private async void OnChooseDateClicked(object? sender, EventArgs e)
+    {
+        string? input = await DisplayPromptAsync(
+            "Rezervasyon günü", "Tarihi gg.aa.yyyy biçiminde girin.",
+            "Seç", "Vazgeç", initialValue: selectedDate.ToString("dd.MM.yyyy"),
+            maxLength: 10);
+
+        if (input is null)
+            return;
+
+        if (!DateTime.TryParseExact(input.Trim(), "dd.MM.yyyy",
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var date)
+            || date.Year < 1900 || date.Year > 2100)
+        {
+            await DisplayAlertAsync("Geçersiz tarih",
+                "1900–2100 arasında bir tarih girin. Örnek: 24.12.2026", "Tamam");
+            return;
+        }
+
+        selectedDate = date;
+        UpdateDateButton();
+        await RefreshSlotsAsync();
     }
 
     protected override async void OnAppearing()
@@ -24,7 +54,7 @@ public partial class MainPage : ContentPage
     private async Task RefreshSlotsAsync()
     {
         int request = ++calendarRequest;
-        DateTime date = CalendarDate.Date ?? DateTime.Today;
+        DateTime date = selectedDate;
         SlotList.IsEnabled = false;
 
         try

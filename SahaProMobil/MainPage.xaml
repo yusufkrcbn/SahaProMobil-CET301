@@ -11,9 +11,10 @@
                    Style="{StaticResource SahaHeadingStyle}" />
             <Label Text="Tarih seçin, ardından bir seansa dokunun."
                    TextColor="{StaticResource SahaText}" />
-            <DatePicker x:Name="CalendarDate" Format="dd.MM.yyyy"
-                        TextColor="{StaticResource SahaText}"
-                        BackgroundColor="{StaticResource SahaSurface}" />
+            <Button x:Name="CalendarDateButton"
+        Clicked="OnChooseDateClicked"
+        Style="{StaticResource SahaPrimaryButton}"
+        HorizontalOptions="Start" />
         </VerticalStackLayout>
 
         <CollectionView x:Name="SlotList" Grid.Row="1">
